@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nim Game</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+        .controls button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        .controls button:hover {
+            background-color: #0056b3;
+        }
+        .controls button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .board {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .row {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        .row-label {
+            min-width: 60px;
+            font-weight: bold;
+        }
+        .stone {
+            width: 30px;
+            height: 30px;
+            background-color: #8B4513;
+            border: 2px solid #654321;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .stone:hover {
+            background-color: #A0522D;
+        }
+        .stone.selected {
+            background-color: #FF6347;
+        }
+        .player-status {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px;
+            text-align: center;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+        .game-over {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function NimGame() {
+            const initialRows = [7, 8, 9];
+            const [rows, setRows] = useState([...initialRows]);
+            const [currentPlayer, setCurrentPlayer] = useState('A');
+            const [selectedStones, setSelectedStones] = useState([]);
+            const [gameOver, setGameOver] = useState(false);
+
+            const resetGame = () => {
+                setRows([...initialRows]);
+                setCurrentPlayer('A');
+                setSelectedStones([]);
+                setGameOver(false);
+            };
+
+            const handleStoneClick = (rowIndex, stoneIndex) => {
+                if (gameOver) return;
+
+                setSelectedStones([rowIndex, stoneIndex]);
+            };
+
+            const submitMove = () => {
+                if (selectedStones.length === 0 || gameOver) return;
+
+                const [rowIndex, stoneIndex] = selectedStones;
+                const newRows = [...rows];
+                newRows[rowIndex] = stoneIndex;
+
+                setRows(newRows);
+                setSelectedStones([]);
+
+                const hasValidMoves = newRows.some(row => row > 0);
+                if (!hasValidMoves) {
+                    setGameOver(true);
+                } else {
+                    setCurrentPlayer(currentPlayer === 'A' ? 'B' : 'A');
+                }
+            };
+
+            const canSubmitMove = selectedStones.length > 0 && !gameOver;
+
+            return (
+                <div className="game-container">
+                    <div className="controls">
+                        <button onClick={submitMove} disabled={!canSubmitMove}>
+                            Submit Move
+                        </button>
+                        <button onClick={resetGame}>
+                            Restart Game
+                        </button>
+                    </div>
+
+                    <div className="board">
+                        {rows.map((stoneCount, rowIndex) => (
+                            <div key={rowIndex} className="row">
+                                <div className="row-label">Row {rowIndex + 1}:</div>
+                                {Array.from({ length: stoneCount }, (_, stoneIndex) => (
+                                    <div
+                                        key={stoneIndex}
+                                        className={`stone ${
+                                            selectedStones[0] === rowIndex && stoneIndex >= selectedStones[1] 
+                                                ? 'selected' 
+                                                : ''
+                                        }`}
+                                        onClick={() => handleStoneClick(rowIndex, stoneIndex)}
+                                    />
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className={`player-status ${gameOver ? 'game-over' : ''}`}>
+                        {gameOver 
+                            ? `Game Over! Player ${currentPlayer} wins!`
+                            : `Player ${currentPlayer}'s turn`
+                        }
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<NimGame />, document.getElementById('root'));
+    </script>
+</body>
+</html>

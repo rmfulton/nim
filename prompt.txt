@@ -1,0 +1,8 @@
+create a Proof Of Concept react web app that allows two people to play nim, a game in which there are a number of rows each containing a number of stones (e.g., 3 rows 
+  containing 7,8, and 9 stones, respectively) and players alternate turns. On a turn, the player chooses one row out of the remaining non-empty rows, and removes at least one 
+  and at most all of the stones. The winner is the last player who is able to make a valid move. The application should have a three part view: First, there should be a control
+   menu consisting of 2 buttons - 1 which allows you to submit your move & causes the current player state to flip, and one which allows you to restart the game. Second, there 
+  should be an interactive board of "buttons" displaying the state of the board, and allowing the current player to remove all stones / buttons up to and including the clicked 
+  stone. The initial board state should be hard coded to three rows of 7, 8, and 9 stones, respectively. Finally, the last section should display whether it is player A's turn 
+  or player B's turn, and should update when moves are submitted and when the board is reset. Do not implement any additional features, and if it's unclear how to implement a 
+  necessary feature, just use a fake implementation with a clearly labelled comment.
